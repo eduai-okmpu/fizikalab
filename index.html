@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fizikalab · Электрондар дифракциясы (графит)</title>
+<style>
+:root{--bg:#F4F6F1;--card:#EEF5E8;--line:#8DB07A;--ink:#1B2A1B;--muted:#5B6B5B;--acc:#F2C94C;--green:#7CFF8A;--panel:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;background:#16301C;color:#E8F5E4}
+header .logo{font-weight:800;letter-spacing:.5px;font-size:20px}
+header .logo span{color:var(--green)}
+header .t{font-size:17px;opacity:.95}
+main{display:grid;grid-template-columns:minmax(380px,560px) minmax(320px,1fr);gap:24px;padding:22px 24px;max-width:1240px;margin:0 auto}
+.screenwrap{display:flex;flex-direction:column;align-items:center}
+#scr{width:100%;max-width:540px;aspect-ratio:1/1;border-radius:50%;background:#0B1A10;box-shadow:0 0 0 8px #98A39A,0 10px 30px rgba(0,0,0,.25);touch-action:none;cursor:default}
+.ulabel{margin-top:14px;font-weight:700;font-size:20px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px;text-align:center;max-width:540px}
+h1{font-size:24px;margin:4px 0 16px}
+.card{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px 18px;margin-bottom:10px;font-size:16px}
+.card b{font-size:17px}
+.card.y{background:#FFF2C6}
+.ctrl{background:var(--panel);border:1.5px solid #CFDCC8;border-radius:10px;padding:14px 18px;margin:14px 0}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:200px;accent-color:#2E8B3E}
+input[type=number]{width:90px;font-size:16px;padding:6px 8px;border:1.5px solid #9AB28F;border-radius:6px}
+button{font-size:15px;padding:8px 14px;border-radius:7px;border:1.5px solid #2E6B37;background:#2E8B3E;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#2E6B37}
+button.off{background:#8A2E2E;border-color:#6B2323}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{border:1px solid #C9D6C2;padding:5px 8px;text-align:center}
+th{background:#DCEBD3}
+.small{font-size:13px;color:var(--muted)}
+.tube{width:100%;height:auto;margin-bottom:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:13px;font-weight:700}
+.on{background:#C9F5CF;color:#155D22}.offb{background:#F4D2D2;color:#7A1F1F}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">fizika<span>lab</span></div><div class="t">Кванттық физика · Бөлшектердің толқындық қасиеттері. Электрондар дифракциясы</div></header>
+<main>
+<section class="screenwrap">
+  <svg class="tube" viewBox="0 0 600 120" aria-label="Электрондық-сәулелік түтік сызбасы">
+    <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#E9F3FA"/><stop offset="1" stop-color="#D3E7F3"/></linearGradient></defs>
+    <path d="M20 45 H300 L520 8 Q545 60 520 112 L300 75 H20 Z" fill="url(#gl)" stroke="#7C93A3" stroke-width="2"/>
+    <rect x="34" y="50" width="16" height="20" fill="#D64545"/><text x="42" y="95" font-size="11" text-anchor="middle">катод</text>
+    <rect x="110" y="48" width="6" height="24" fill="#555"/><text x="113" y="95" font-size="11" text-anchor="middle">анод</text>
+    <rect x="296" y="50" width="6" height="20" fill="#222"/><text x="299" y="95" font-size="11" text-anchor="middle">графит</text>
+    <line id="beam" x1="50" y1="60" x2="296" y2="60" stroke="#2E8B3E" stroke-width="2" stroke-dasharray="6 4" opacity="0"/>
+    <g id="cone" opacity="0" stroke="#3FBF55" stroke-width="1.6" fill="none"><line x1="302" y1="60" x2="520" y2="22"/><line x1="302" y1="60" x2="520" y2="98"/><line x1="302" y1="60" x2="522" y2="40"/><line x1="302" y1="60" x2="522" y2="80"/></g>
+    <line x1="302" y1="116" x2="520" y2="116" stroke="#333"/><text x="411" y="112" font-size="11" text-anchor="middle">L = 0,135 м</text>
+    <text x="540" y="64" font-size="11">экран</text>
+  </svg>
+  <canvas id="scr" width="1080" height="1080" aria-label="Люминесценттік экран"></canvas>
+  <div class="ulabel" id="ulab">U = 0,0 кВ</div>
+  <div class="hint">Сызғыштағы сары екі белгіні тышқанмен сүйреп, ішкі (немесе сыртқы) сақинаның <b>жарық сызығына</b> дәл қойыңыз. Белгіні таңдап, ← → пернелерімен 0,1 мм-ге жылжытуға болады.</div>
+</section>
+<section>
+  <h1>Электрондар дифракциясы (графит)</h1>
+  <div class="ctrl">
+    <div class="row" style="justify-content:space-between">
+      <div>Электрон зеңбірегі: <span id="pw" class="badge offb">ӨШІРУЛІ</span></div>
+      <button id="btnPow">Қосу</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label for="u">Үдетуші кернеу U, В</label>
+      <input type="range" id="u" min="0" max="5000" step="10" value="4000">
+      <input type="number" id="un" min="0" max="5000" step="10" value="4000">
+    </div>
+    <div class="small" style="margin-top:6px">Жоғары вольтты қорек көзі: 0–5 кВ, қадамы 10 В. Қорек көзінің тұрақсыздығы ±0,3 % (зеңбірек қосылған сайын кернеу аздап өзгереді).</div>
+  </div>
+  <div class="card"><span>Үдетуші кернеу</span><b id="cU">U = 4,00 кВ</b></div>
+  <div class="card"><span>Графиттен экранға дейін</span><b>L = 0,135 м</b></div>
+  <div class="card"><span>Жазықтықаралық қашықтықтар</span><b>d₁ = 0,213 нм; d₂ = 0,123 нм</b></div>
+  <div class="card"><span>Сызғыш көрсетуі (белгілер арасы)</span><b id="cD">D = 24,0 мм</b></div>
+  <div class="card y"><span>Табу керек</span><b>v, p, λ теор, λ эксп, δ</b></div>
+  <div class="ctrl">
+    <div class="row"><button id="btnRec">Өлшеуді жазу</button><select id="ring" style="font-size:15px;padding:6px"><option value="1">ішкі сақина (d₁)</option><option value="2">сыртқы сақина (d₂)</option></select>
+      <button class="ghost" id="btnCopy">Excel-ге көшіру</button><button class="ghost" id="btnClr">Тазарту</button></div>
+    <table id="log"><thead><tr><th>№</th><th>U, В</th><th>Сақина</th><th>D, мм</th></tr></thead><tbody></tbody></table>
+    <div class="small" id="msg" style="margin-top:6px"></div>
+  </div>
+</section>
+</main>
+<script>
+(()=>{
+const h=6.626e-34,m=9.109e-31,e=1.602e-19,L=0.135,d1=0.213e-9,d2=0.123e-9;
+const cv=document.getElementById('scr'),cx=cv.getContext('2d');
+const W=cv.width, C=W/2, VIEW=55;           // мм, экран радиусы
+const pxmm=C/VIEW;
+const st={on:false,U:4000,eps:0,mk:[-12,12],drag:-1,sel:0,log:[]};
+const $=id=>document.getElementById(id);
+const fmt=(x,n)=>x.toFixed(n).replace('.',',');
+function Ueff(){return st.U*(1+st.eps);}
+function ringD(d){const U=Ueff(); if(U<=0) return NaN; const lam=h/Math.sqrt(2*m*e*U); const s=lam/(2*d); if(s>=1) return NaN; const th=Math.asin(s); return 2*L*Math.tan(2*th)*1000;}
+function draw(){
+  cx.clearRect(0,0,W,W);
+  cx.save(); cx.beginPath(); cx.arc(C,C,C-2,0,2*Math.PI); cx.clip();
+  cx.fillStyle='#0B1A10'; cx.fillRect(0,0,W,W);
+  if(st.on && st.U>=500){
+    const br=Math.min(1,0.35+st.U/5000*0.65);
+    // central spot
+    let g=cx.createRadialGradient(C,C,0,C,C,6*pxmm); g.addColorStop(0,`rgba(235,255,220,${0.95*br})`); g.addColorStop(1,'rgba(120,255,140,0)');
+    cx.fillStyle=g; cx.beginPath(); cx.arc(C,C,6*pxmm,0,2*Math.PI); cx.fill();
+    for(const [d,a] of [[d1,1],[d2,0.8]]){
+      const D=ringD(d); if(!(D<2*VIEW)) continue; const r=D/2*pxmm;
+      cx.save(); cx.shadowColor=`rgba(124,255,138,${0.9*br*a})`; cx.shadowBlur=14;
+      cx.strokeStyle=`rgba(150,255,160,${0.85*br*a})`; cx.lineWidth=0.9*pxmm; cx.beginPath(); cx.arc(C,C,r,0,2*Math.PI); cx.stroke();
+      cx.shadowBlur=0; cx.strokeStyle=`rgba(225,255,215,${0.9*br*a})`; cx.lineWidth=0.3*pxmm; cx.beginPath(); cx.arc(C,C,r,0,2*Math.PI); cx.stroke(); cx.restore();
+    }
+  }
+  // ruler
+  const rh=9*pxmm, ry=C;
+  cx.fillStyle='rgba(212,200,170,0.80)'; cx.fillRect(C-45*pxmm,ry,90*pxmm,rh);
+  cx.strokeStyle='#3B3122'; cx.fillStyle='#3B3122'; cx.font=`${2.6*pxmm}px sans-serif`; cx.textAlign='center';
+  for(let mm=-45;mm<=45;mm++){const x=C+mm*pxmm; const len=mm%10===0?3.6:(mm%5===0?2.5:1.5); cx.lineWidth=mm%10===0?2:1.2; cx.beginPath(); cx.moveTo(x,ry); cx.lineTo(x,ry+len*pxmm); cx.stroke(); if(mm%10===0) cx.fillText(Math.abs(mm),x,ry+7.2*pxmm);}
+  // markers
+  for(let i=0;i<2;i++){const x=C+st.mk[i]*pxmm; cx.strokeStyle=i===st.sel?'#FFE066':'#F2C94C'; cx.lineWidth=i===st.sel?4:3; cx.beginPath(); cx.moveTo(x,ry-10*pxmm); cx.lineTo(x,ry+rh); cx.stroke();
+    cx.fillStyle=cx.strokeStyle; cx.beginPath(); cx.moveTo(x,ry-10*pxmm); cx.lineTo(x-2*pxmm,ry-13*pxmm); cx.lineTo(x+2*pxmm,ry-13*pxmm); cx.closePath(); cx.fill();}
+  const Dm=Math.abs(st.mk[1]-st.mk[0]);
+  const xa=C+Math.min(...st.mk)*pxmm, xb=C+Math.max(...st.mk)*pxmm, ya=ry-6*pxmm;
+  cx.strokeStyle='#F2C94C'; cx.lineWidth=3; cx.beginPath(); cx.moveTo(xa,ya); cx.lineTo(xb,ya); cx.stroke();
+  cx.fillStyle='#F2C94C'; cx.font=`bold ${3.4*pxmm}px sans-serif`; cx.fillText('D = '+fmt(Dm,1)+' мм',C+(st.mk[0]+st.mk[1])/2*pxmm,ry-15*pxmm);
+  cx.restore();
+  $('cD').textContent='D = '+fmt(Dm,1)+' мм';
+  $('cU').textContent='U = '+fmt(st.U/1000,2)+' кВ';
+  $('ulab').textContent='U = '+fmt(st.U/1000,2)+' кВ';
+  $('beam').setAttribute('opacity',st.on?1:0); $('cone').setAttribute('opacity',st.on?0.9:0);
+  $('pw').textContent=st.on?'ҚОСУЛЫ':'ӨШІРУЛІ'; $('pw').className='badge '+(st.on?'on':'offb');
+  $('btnPow').textContent=st.on?'Өшіру':'Қосу'; $('btnPow').className=st.on?'off':'';
+}
+function setU(v){v=Math.max(0,Math.min(5000,Math.round(v/10)*10)); st.U=v; $('u').value=v; $('un').value=v; draw();}
+$('u').addEventListener('input',ev=>setU(+ev.target.value));
+$('un').addEventListener('change',ev=>setU(+ev.target.value));
+$('btnPow').addEventListener('click',()=>{st.on=!st.on; if(st.on) st.eps=(Math.random()*2-1)*0.003; draw();});
+function evx(ev){const r=cv.getBoundingClientRect(); return ((ev.clientX-r.left)/r.width*W-C)/pxmm;}
+function evy(ev){const r=cv.getBoundingClientRect(); return ((ev.clientY-r.top)/r.height*W-C)/pxmm;}
+cv.addEventListener('pointerdown',ev=>{const x=evx(ev),y=evy(ev); if(y<-16||y>10) return; const i=Math.abs(x-st.mk[0])<Math.abs(x-st.mk[1])?0:1; if(Math.abs(x-st.mk[i])<4){st.drag=i; st.sel=i; cv.setPointerCapture(ev.pointerId); draw();}});
+cv.addEventListener('pointermove',ev=>{const x=evx(ev),y=evy(ev); cv.style.cursor=(y>-16&&y<10&&Math.min(Math.abs(x-st.mk[0]),Math.abs(x-st.mk[1]))<4)?'ew-resize':'default'; if(st.drag<0) return; st.mk[st.drag]=Math.round(Math.max(-45,Math.min(45,x))*10)/10; draw();});
+cv.addEventListener('pointerup',()=>{st.drag=-1;});
+cv.tabIndex=0;
+cv.addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault(); st.mk[st.sel]=Math.round((st.mk[st.sel]+(ev.key==='ArrowLeft'?-0.1:0.1))*10)/10; draw();} if(ev.key==='Tab'){ }});
+function renderLog(){const tb=document.querySelector('#log tbody'); tb.innerHTML=st.log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.U}</td><td>${r.ring===1?'ішкі (d₁)':'сыртқы (d₂)'}</td><td>${fmt(r.D,1)}</td></tr>`).join('');}
+$('btnRec').addEventListener('click',()=>{if(!st.on){$('msg').textContent='Алдымен электрон зеңбірегін қосыңыз.';return;} st.log.push({U:st.U,ring:+$('ring').value,D:Math.abs(st.mk[1]-st.mk[0])}); renderLog(); $('msg').textContent='Жазылды.';});
+$('btnClr').addEventListener('click',()=>{st.log=[];renderLog();});
+$('btnCopy').addEventListener('click',async()=>{const t='№\tU, В\tСақина\tD, мм\n'+st.log.map((r,i)=>`${i+1}\t${r.U}\t${r.ring}\t${fmt(r.D,1)}`).join('\n'); try{await navigator.clipboard.writeText(t); $('msg').textContent='Кесте көшірілді — Excel-ге қойыңыз.';}catch(err){$('msg').textContent='Кестені белгілеп, Ctrl+C басыңыз.';}});
+draw();
+})();
+</script>
+</body>
+</html>
